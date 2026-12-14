@@ -13,6 +13,7 @@ Reejecutable: si el sha256 no cambia, no reescribe. Una petición por segundo.
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -31,6 +32,7 @@ USER_AGENT = (
 )
 SLEEP_SECONDS = 1.0
 TIMEOUT = 120
+PROXY = os.environ.get("COMISIONES_PROXY", "").strip()
 
 # dataset de la página  ->  ficheros (basenames) que nos interesan
 DATASETS = {
@@ -63,6 +65,8 @@ def fetch(url, *, referer=None):
             "-A",
             USER_AGENT,
         ]
+        if PROXY:
+            command += ["--proxy", PROXY]
         if referer:
             command += ["-H", f"Referer: {referer}"]
         command += [

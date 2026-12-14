@@ -13,6 +13,7 @@ con sha256, filas y http. Ritmo: una petición por segundo. Reejecutable.
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -39,6 +40,7 @@ USER_AGENT = (
 )
 SLEEP_SECONDS = 1.0
 TIMEOUT = 60
+PROXY = os.environ.get("COMISIONES_PROXY", "").strip()
 LEGISLATURA_ID = {"XIII": "13", "XIV": "14", "XV": "15", "XVI": "16"}
 INDEX_URL = urljoin(BASE_URL, RESOURCE_PATH) + (
     "?p_p_id=opendata&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view"
@@ -68,6 +70,8 @@ def fetch(url, *, data=None, referer=None):
             "-H",
             "Content-Type: application/x-www-form-urlencoded; charset=UTF-8",
         ]
+        if PROXY:
+            command += ["--proxy", PROXY]
         if referer:
             command += ["-H", f"Referer: {referer}", "-H", f"Origin: {BASE_URL}"]
         for key, value in (data or {}).items():
